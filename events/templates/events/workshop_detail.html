@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ workshop.title }} | CampusConnect{% endblock %}
+
+{% block content %}
+
+<section class="workshops-section">
+
+    <div class="container">
+
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary mb-4">
+            ← Back to Workshops
+        </a>
+
+        <div class="card shadow p-4 p-md-5">
+
+            <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                <span class="section-label">WORKSHOP DETAILS</span>
+
+                {% if workshop.status == 'Upcoming' %}
+                    <span class="status-badge upcoming">Upcoming</span>
+                {% elif workshop.status == 'Today' %}
+                    <span class="status-badge today">Today</span>
+                {% else %}
+                    <span class="status-badge completed">Completed</span>
+                {% endif %}
+
+            </div>
+
+            <h1 class="mt-4 mb-3">{{ workshop.title }}</h1>
+
+            <p class="text-secondary">
+                Presented by <strong>{{ workshop.speaker_name }}</strong>
+            </p>
+
+            <hr>
+
+            <div class="row gy-4 my-2">
+
+                <div class="col-md-6">
+                    <small class="text-secondary">DATE</small>
+                    <h5>{{ workshop.session_date|date:"d F Y" }}</h5>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-secondary">VENUE</small>
+                    <h5>{{ workshop.venue }}</h5>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-secondary">START TIME</small>
+                    <h5>{{ workshop.start_time|time:"h:i A" }}</h5>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-secondary">END TIME</small>
+                    <h5>{{ workshop.end_time|time:"h:i A" }}</h5>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-secondary">SEAT CAPACITY</small>
+                    <h5>{{ workshop.seat_limit }} Seats</h5>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h4 class="mt-3">About this Workshop</h4>
+
+            <p class="text-secondary mt-2">
+                {{ workshop.description|linebreaks }}
+            </p>
+
+            {% if user.is_authenticated %}
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <a href="{% url 'workshop_update' workshop.pk %}"
+                       class="btn btn-warning">
+                        Edit Workshop
+                    </a>
+
+                    <a href="{% url 'workshop_delete' workshop.pk %}"
+                       class="btn btn-danger">
+                        Delete Workshop
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

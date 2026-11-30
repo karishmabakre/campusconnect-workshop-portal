@@ -1,0 +1,49 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+
+<div class="card shadow p-4 mx-auto" style="max-width:550px;">
+
+    <h2>My Profile</h2>
+
+    <h5>{{ user.username }}</h5>
+
+    <p>{{ user.email }}</p>
+
+    {% if profile.image %}
+        <img src="{{ profile.image.url }}"
+             alt="Profile Image"
+             width="140"
+             height="140"
+             class="rounded-circle mb-3"
+             style="object-fit:cover;">
+    {% else %}
+        <div class="mb-3">
+            <span class="text-muted">No profile image uploaded.</span>
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.image.label_tag }}
+
+        {{ form.image }}
+
+        {% if form.image.errors %}
+            <div class="text-danger">{{ form.image.errors }}</div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary mt-3">
+            Upload / Replace Image
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
