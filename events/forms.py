@@ -94,6 +94,16 @@ class SignupForm(UserCreationForm):
 
     email = forms.EmailField(required=True)
 
+    image = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(
+            attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/png,image/webp'
+            }
+        )
+    )
+
     class Meta:
         model = User
 
@@ -108,9 +118,35 @@ class SignupForm(UserCreationForm):
         email = self.cleaned_data['email'].strip().lower()
 
         if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError("This email is already registered.")
+            raise ValidationError(
+                "This email is already registered."
+            )
 
         return email
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+
+        if not image:
+            return image
+
+        allowed_extensions = [
+            '.jpg', '.jpeg', '.png', '.webp'
+        ]
+
+        extension = os.path.splitext(image.name)[1].lower()
+
+        if extension not in allowed_extensions:
+            raise ValidationError(
+                "Only JPG, JPEG, PNG and WEBP images are allowed."
+            )
+
+        if image.size > 2 * 1024 * 1024:
+            raise ValidationError(
+                "Image size must not exceed 2 MB."
+            )
+
+        return image
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -127,8 +163,16 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-
         fields = ['image']
+
+        widgets = {
+            'image': forms.ClearableFileInput(
+                attrs={
+                    'class': 'form-control',
+                    'accept': 'image/jpeg,image/png,image/webp'
+                }
+            )
+        }
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
@@ -136,7 +180,9 @@ class ProfileForm(forms.ModelForm):
         if not image:
             return image
 
-        allowed_extensions = ['.jpg', '.jpeg', '.png', '.webp']
+        allowed_extensions = [
+            '.jpg', '.jpeg', '.png', '.webp'
+        ]
 
         extension = os.path.splitext(image.name)[1].lower()
 
@@ -151,6 +197,7 @@ class ProfileForm(forms.ModelForm):
             )
 
         return image
+
 
 
 # Important: We validate image extension and size here. Pillow is also installed, and Django's ImageField checks that the uploaded file is a valid image. This prevents accepting a renamed non-image file just because its extension looks correct.

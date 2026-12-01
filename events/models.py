@@ -69,9 +69,10 @@ class Profile(models.Model):
     )
 
     image = models.ImageField(
-    upload_to=profile_image_path,
-    blank=True
-)
+        upload_to='profile_images/',
+        blank=True, 
+        null=True
+    )
 
     def __str__(self):
         return self.user.username

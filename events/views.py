@@ -2,8 +2,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.core.files.storage import default_storage
 from django.views.decorators.http import require_POST
 
 from .models import Workshop, Profile
@@ -114,17 +116,32 @@ def signup_view(request):
 
     if request.method == 'POST':
 
-        form = SignupForm(request.POST)
+        form = SignupForm(
+            request.POST,
+            request.FILES
+        )
 
         if form.is_valid():
 
             user = form.save()
 
-            Profile.objects.get_or_create(user=user)
+            profile, created = Profile.objects.get_or_create(
+                user=user
+            )
+
+            image = form.cleaned_data.get('image')
+
+            if image:
+
+                profile.image = image
+                profile.save()
 
             login(request, user)
 
-            messages.success(request, "Account created successfully!")
+            messages.success(
+                request,
+                "Account created successfully!"
+            )
 
             return redirect('home')
 
@@ -139,8 +156,6 @@ def signup_view(request):
 
 # LOGIN
 def login_view(request):
-
-    from django.contrib.auth.forms import AuthenticationForm
 
     if request.method == 'POST':
 
@@ -208,12 +223,14 @@ def profile_view(request):
                 old_image
                 and updated_profile.image.name != old_image
             ):
-                from django.core.files.storage import default_storage
 
                 if default_storage.exists(old_image):
                     default_storage.delete(old_image)
 
-            messages.success(request, "Profile image updated!")
+            messages.success(
+                request,
+                "Profile image updated!"
+            )
 
             return redirect('profile')
 
@@ -225,11 +242,3 @@ def profile_view(request):
         'form': form,
         'profile': profile
     })
-
-# Important implementation details:
-# - login_required protects workshop creation, update and deletion.
-# - get_object_or_404() safely handles invalid workshop IDs.
-# - Paginator displays five records per page.
-# - get_page() safely handles invalid and out-of-range page numbers.
-# - The profile image belongs to the currently logged-in user.
-# - The old profile image is deleted after successful replacement.
